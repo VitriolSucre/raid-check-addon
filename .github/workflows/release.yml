@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the zip
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          sed -i "s/@version@/${version}/" RaidCheck/RaidCheck.toc
+          zip -r "RaidCheck-${version}.zip" RaidCheck
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "RaidCheck-${version}.zip" \
+            --title "Raid Check ${version}" \
+            --notes "Download **RaidCheck-${version}.zip** below and unzip it into \`World of Warcraft\\_forever_\\Interface\\AddOns\\\`."
