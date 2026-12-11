@@ -4,7 +4,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: ["RaidCheck/**"]
+    paths: ["RaidCheck/**", ".github/workflows/release.yml"]
   workflow_dispatch:
 
 permissions:
