@@ -23,7 +23,7 @@ The menu and button are translated into English, French, German, Spanish, Italia
 
 ## Releasing (maintainer)
 
-Push a tag such as `v1.0.1`: the Release workflow builds `RaidCheck-1.0.1.zip` and attaches it to a GitHub release.
+Raise `## Version` in `RaidCheck/RaidCheck.toc` and push to `main`: the Release workflow builds `RaidCheck-x.y.z.zip` and publishes it as release `vx.y.z`.
 
 ## License
 

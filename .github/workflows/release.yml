@@ -1,8 +1,11 @@
 name: Release
 
+# Publishes a release whenever the version in RaidCheck/RaidCheck.toc changes on main.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["RaidCheck/**"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,16 +15,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build the zip
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          sed -i "s/@version@/${version}/" RaidCheck/RaidCheck.toc
-          zip -r "RaidCheck-${version}.zip" RaidCheck
-      - name: Publish the release
+      - name: Read the version
+        id: v
+        run: echo "version=$(sed -n 's/^## Version: *//p' RaidCheck/RaidCheck.toc | tr -d '\r')" >> "$GITHUB_OUTPUT"
+      - name: Build and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" "RaidCheck-${version}.zip" \
-            --title "Raid Check ${version}" \
-            --notes "Download **RaidCheck-${version}.zip** below and unzip it into \`World of Warcraft\\_forever_\\Interface\\AddOns\\\`."
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            echo "Release v${VERSION} already exists; bump ## Version in RaidCheck.toc to publish a new one."
+            exit 0
+          fi
+          zip -r "RaidCheck-${VERSION}.zip" RaidCheck
+          gh release create "v${VERSION}" "RaidCheck-${VERSION}.zip" \
+            --target "$GITHUB_SHA" \
+            --title "Raid Check ${VERSION}" \
+            --notes "Download **RaidCheck-${VERSION}.zip** below and unzip it into \`World of Warcraft\\_forever_\\Interface\\AddOns\\\`."

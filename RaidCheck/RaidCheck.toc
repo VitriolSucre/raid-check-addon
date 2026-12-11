@@ -3,7 +3,7 @@
 ## Notes: Copy player names and export your raid for raid-check.com.
 ## Notes-frFR: Copie les noms des joueurs et exporte ton raid pour raid-check.com.
 ## Author: VitriolSucre
-## Version: @version@
+## Version: 1.0.0
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
 
 Locales.lua
