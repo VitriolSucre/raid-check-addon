@@ -105,45 +105,7 @@ local function ShowCopy(text, hint, lines)
 	window.box:HighlightText()
 end
 
--- (1) "Copy name" in the right-click menu of a player name (chat, raid, party, guild, target...).
-local function NameFromContext(contextData)
-	if not contextData then return nil end
-	if contextData.unit and UnitIsPlayer(contextData.unit) then
-		local name, surname = UnitNameUnmodified(contextData.unit)
-		local full = FormatName(name, surname)
-		if full then return full end
-	end
-	return FormatName(contextData.name, contextData.surname)
-end
-
-local MENUS = {
-	"FRIEND", "FRIEND_OFFLINE", "PLAYER", "PARTY", "RAID", "RAID_PLAYER", "ENEMY_PLAYER",
-	"TARGET", "FOCUS", "GUILD", "GUILD_OFFLINE", "CHAT_ROSTER",
-	"COMMUNITIES_WOW_MEMBER", "COMMUNITIES_GUILD_MEMBER", "RECENT_ALLY", "RECENT_ALLY_OFFLINE",
-}
-
-local function AddCopyName(_, rootDescription, contextData)
-	if not contextData or contextData.bnetIDAccount then return end
-	if contextData.unit and not UnitIsPlayer(contextData.unit) then return end
-	if not contextData.unit and not contextData.name then return end
-	rootDescription:CreateDivider()
-	rootDescription:CreateButton(L.COPY_NAME, function()
-		local name = NameFromContext(contextData)
-		if name then
-			ShowCopy(name, L.COPY_HINT, 1)
-		else
-			print("|cffffd100Raid Check:|r " .. L.NAME_HIDDEN)
-		end
-	end)
-end
-
-if Menu and Menu.ModifyMenu then
-	for _, which in ipairs(MENUS) do
-		Menu.ModifyMenu("MENU_UNIT_" .. which, AddCopyName)
-	end
-end
-
--- (2) "Export raid": every group member, one "First Last" per line, ready for Check PUG.
+-- "Export raid": every group member, one "First Last" per line, ready for Check PUG.
 local function GroupNames()
 	local names, skipped = {}, 0
 	local function add(unit, rosterName)

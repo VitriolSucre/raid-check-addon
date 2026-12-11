@@ -1,13 +1,14 @@
 # Raid Check addon
 
-A small WoW Forever addon that gets player names out of the game and into [raid-check.com](https://raid-check.com).
+A small WoW Forever addon that exports your raid roster to [raid-check.com](https://raid-check.com).
 
-- **Copy name**: right-click a player name in chat (or in the raid, party, guild or target menus) and pick *Copy name*.
-- **Export raid**: open the Raid tab of the Social window (default key **O**) and click *Export raid*. Every member of your raid or party is listed, one per line, in the exact format [Check PUG](https://raid-check.com/pug) expects. You can also type `/raidcheck`.
+Open the Raid tab of the Social window (default key **O**) and click *Export raid*. Every member of your raid or party is listed, one per line, in the exact format [Check PUG](https://raid-check.com/pug) expects. You can also type `/raidcheck`.
 
-WoW does not let addons write to the clipboard, so both features open a small window with the text already selected: press **Ctrl+C** (Cmd+C on Mac) and the window closes by itself. Then paste into Check PUG.
+To copy a single player's name, use the game's own *Copy Character Name* in the right-click menu.
 
-The menu and button are translated into English, French, German, Spanish, Italian, Portuguese, Russian, Korean and Chinese (simplified and traditional).
+WoW does not let addons write to the clipboard, so *Export raid* opens a small window with the text already selected: press **Ctrl+C** (Cmd+C on Mac) and the window closes by itself. Then paste into Check PUG.
+
+The button is translated into English, French, German, Spanish, Italian, Portuguese, Russian, Korean and Chinese (simplified and traditional).
 
 ## Install
 
