@@ -3,7 +3,7 @@
 ## Notes: Export your raid for raid-check.com.
 ## Notes-frFR: Exporte ton raid pour raid-check.com.
 ## Author: VitriolSucre
-## Version: 1.1.0
+## Version: 1.1.1
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
 
 Locales.lua

@@ -142,18 +142,22 @@ local function ExportRaid()
 end
 ns.ExportRaid = ExportRaid
 
-local exportButton
+-- The button lives in two places, because WoW Forever has two social windows:
+-- the new Social window (SocialUIFrame, Raid tab), which is what O opens by default,
+-- and the classic Friends window (FriendsFrame > Raid), used when the new one is turned off.
+local buttons = {}
 
-local function UpdateExportButton()
-	if exportButton then exportButton:SetEnabled(IsInGroup()) end
+local function UpdateExportButtons()
+	local inGroup = IsInGroup()
+	for _, b in pairs(buttons) do b:SetEnabled(inGroup) end
 end
 
-local function CreateExportButton()
-	if exportButton or not RaidFrame then return end
-	local b = CreateFrame("Button", "RaidCheckExportButton", RaidFrame, "UIPanelButtonTemplate")
+local function MakeButton(key, parent, template, width, height)
+	local ok, b = pcall(CreateFrame, "Button", nil, parent, template)
+	if not ok then b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate") end
 	b:SetText(L.EXPORT_RAID)
-	b:SetSize(math.max(110, b:GetTextWidth() + 24), 21)
-	b:SetPoint("BOTTOMLEFT", 7, 5)
+	b:SetSize(math.max(width, b:GetTextWidth() + 32), height)
+	b:SetFrameLevel(parent:GetFrameLevel() + 20)
 	b:SetScript("OnClick", ExportRaid)
 	b:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -162,9 +166,31 @@ local function CreateExportButton()
 		GameTooltip:Show()
 	end)
 	b:SetScript("OnLeave", GameTooltip_Hide)
-	b:SetScript("OnShow", UpdateExportButton)
-	exportButton = b
-	UpdateExportButton()
+	b:SetScript("OnShow", UpdateExportButtons)
+	buttons[key] = b
+	return b
+end
+
+local hookedSocial = false
+
+local function CreateExportButtons()
+	-- New Social window: the Raid tab has no free space, so the button sits just under the window.
+	local social = SocialUIFrame and SocialUIFrame.RaidFrame
+	if social and not buttons.social then
+		local b = MakeButton("social", social, "SharedButtonTemplate", 160, 32)
+		b:SetPoint("TOPRIGHT", social, "BOTTOMRIGHT", 0, -6)
+	end
+	if SocialUIFrame and not hookedSocial then
+		-- The tab's content frame can be created later; check again whenever the window opens.
+		SocialUIFrame:HookScript("OnShow", CreateExportButtons)
+		hookedSocial = true
+	end
+	-- Classic Friends window.
+	if RaidFrame and not buttons.classic then
+		local b = MakeButton("classic", RaidFrame, "UIPanelButtonTemplate", 110, 21)
+		b:SetPoint("BOTTOMLEFT", 7, 5)
+	end
+	UpdateExportButtons()
 end
 
 local events = CreateFrame("Frame")
@@ -173,9 +199,9 @@ events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("GROUP_ROSTER_UPDATE")
 events:SetScript("OnEvent", function(_, event)
 	if event == "GROUP_ROSTER_UPDATE" then
-		UpdateExportButton()
+		UpdateExportButtons()
 	else
-		CreateExportButton()
+		CreateExportButtons()
 	end
 end)
 
