@@ -12,6 +12,10 @@ The button is translated into English, French, German, Spanish, Italian, Portugu
 
 ## Install
 
+**With CurseForge**: install [Raid Check on CurseForge](https://www.curseforge.com/wow/addons/raid-check-export) (set the CurseForge app to WoW Forever).
+
+**By hand**:
+
 1. Download `RaidCheck-x.y.z.zip` from the [latest release](../../releases/latest).
 2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns\`, so you end up with `...\AddOns\RaidCheck\RaidCheck.toc`.
 3. Restart the game, or type `/reload`, and make sure *Raid Check* is ticked in the AddOns list on the character screen.
