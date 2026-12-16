@@ -4,7 +4,7 @@ A small WoW Forever addon that exports your raid roster to [raid-check.com](http
 
 Open the Raid tab of the Social window (default key **O**) and click *Export raid*, just below the window. Every member of your raid or party is listed, one per line, in the exact format [Check PUG](https://raid-check.com/pug) expects. You can also type `/raidcheck`.
 
-To copy a single player's name, use the game's own *Copy Character Name* in the right-click menu.
+To copy a single player's name, use the game's own *Copy Character Name* in the right-click menu. The LFG Forever addon's players list has no such entry, so Raid Check adds *Copy name* to that list's right-click menu, just under the player's name.
 
 WoW does not let addons write to the clipboard, so *Export raid* opens a small window with the text already selected: press **Ctrl+C** (Cmd+C on Mac) and the window closes by itself. Then paste into Check PUG.
 

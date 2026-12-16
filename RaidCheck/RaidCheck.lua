@@ -205,6 +205,53 @@ events:SetScript("OnEvent", function(_, event)
 	end
 end)
 
+-- "Copy name" in the right-click menu of LFG Forever's players list (the LFG Forever addon).
+-- The game's own Copy Character Name is not in that menu, and the menu has no tag
+-- (MenuUtil.CreateContextMenu from LFGForever/core/listpanel.lua), so Menu.ModifyMenu cannot reach it.
+-- Instead, right after LFG Forever opens it, we open the same menu again with one more entry
+-- under the player's name. Opening a menu closes the one before, so only ours stays on screen.
+local LFG_FOREVER_LIST = "LFGForever[/\\]core[/\\]listpanel%.lua"
+local reopening = false
+
+local function CanRead(value)
+	return value ~= nil and (canaccessvalue == nil or canaccessvalue(value)) and not IsSecret(value)
+end
+
+local function AddCopyNameEntry(rootDescription)
+	-- The menu starts with a title holding the player's name. When the name is hidden,
+	-- LFG Forever shows only Report Advertisement: no title, so nothing to add.
+	local elements = {}
+	for _, element in rootDescription:EnumerateElementDescriptions() do
+		elements[#elements + 1] = element
+		if #elements == 2 then break end
+	end
+	if #elements < 2 then return end
+	local title = MenuUtil.GetElementText(elements[1])
+	if not CanRead(title) or type(title) ~= "string" then return end
+	local name = FormatName(title)
+	if not name then return end
+	rootDescription:Insert(MenuUtil.CreateButton(L.COPY_NAME, function()
+		ShowCopy(name, L.COPY_HINT, 1)
+	end), 2)
+end
+
+local function OnContextMenu(owner, generator, ...)
+	-- LFG Forever opens this menu with no owner; almost every other menu has one.
+	if reopening or owner ~= nil or type(generator) ~= "function" then return end
+	local stack = debugstack(1, 12, 0)
+	if not (stack and stack:find(LFG_FOREVER_LIST)) then return end
+	reopening = true
+	pcall(MenuUtil.CreateContextMenu, nil, function(menuOwner, rootDescription, ...)
+		generator(menuOwner, rootDescription, ...)
+		AddCopyNameEntry(rootDescription)
+	end, ...)
+	reopening = false
+end
+
+if MenuUtil and MenuUtil.CreateContextMenu then
+	hooksecurefunc(MenuUtil, "CreateContextMenu", OnContextMenu)
+end
+
 SLASH_RAIDCHECK1 = "/raidcheck"
 SLASH_RAIDCHECK2 = "/rcheck"
 SlashCmdList.RAIDCHECK = ExportRaid
